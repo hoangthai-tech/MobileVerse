@@ -1,0 +1,558 @@
+@model MobileVerse.Models.ProductListVm
+@{
+    var activeCategory = Model.Categories.FirstOrDefault(c => c.CategoryId == Model.CategoryId);
+    ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.Query)
+        ? $"Tìm kiếm: {Model.Query}"
+        : activeCategory != null ? activeCategory.CategoryName : "Tất cả sản phẩm";
+}
+
+@functions {
+    private string E(string s) => Uri.EscapeDataString(s);
+
+    private List<string> CoreParts(bool withSort = true, bool withPage = false)
+    {
+        var p = new List<string>();
+        if (!string.IsNullOrEmpty(Model.Query))       p.Add("q=" + E(Model.Query));
+        if (Model.CategoryId.HasValue)                p.Add("categoryId=" + Model.CategoryId.Value);
+        foreach (var b in Model.SelectedBrandIds)     p.Add("brand=" + b);
+        if (Model.MinPrice.HasValue)                  p.Add("minPrice=" + (long)Model.MinPrice.Value);
+        if (Model.MaxPrice.HasValue)                  p.Add("maxPrice=" + (long)Model.MaxPrice.Value);
+        foreach (var r in Model.SelectedRams)         p.Add("ram=" + E(r));
+        foreach (var r in Model.SelectedRoms)         p.Add("rom=" + E(r));
+        if (withSort && Model.Sort != "popular")      p.Add("sort=" + Model.Sort);
+        return p;
+    }
+
+    private string BuildUrl(List<string> parts) =>
+        "/Product" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+
+    private string CatUrl(int? catId)
+    {
+        var p = new List<string>();
+        if (!string.IsNullOrEmpty(Model.Query))   p.Add("q=" + E(Model.Query));
+        if (catId.HasValue)                        p.Add("categoryId=" + catId.Value);
+        foreach (var b in Model.SelectedBrandIds) p.Add("brand=" + b);
+        if (Model.MinPrice.HasValue)               p.Add("minPrice=" + (long)Model.MinPrice.Value);
+        if (Model.MaxPrice.HasValue)               p.Add("maxPrice=" + (long)Model.MaxPrice.Value);
+        foreach (var r in Model.SelectedRams)      p.Add("ram=" + E(r));
+        foreach (var r in Model.SelectedRoms)      p.Add("rom=" + E(r));
+        if (Model.Sort != "popular")               p.Add("sort=" + Model.Sort);
+        return BuildUrl(p);
+    }
+
+    private string SortUrl(string sort)
+    {
+        var p = CoreParts(withSort: false);
+        if (sort != "popular") p.Add("sort=" + sort);
+        return BuildUrl(p);
+    }
+
+    private string PageUrl(int pg)
+    {
+        var p = CoreParts();
+        if (pg > 1) p.Add("page=" + pg);
+        return BuildUrl(p);
+    }
+
+    private string RemoveBrandUrl(int brandId)
+    {
+        var p = new List<string>();
+        if (!string.IsNullOrEmpty(Model.Query))                             p.Add("q=" + E(Model.Query));
+        if (Model.CategoryId.HasValue)                                      p.Add("categoryId=" + Model.CategoryId.Value);
+        foreach (var b in Model.SelectedBrandIds.Where(b => b != brandId)) p.Add("brand=" + b);
+        if (Model.MinPrice.HasValue)                                        p.Add("minPrice=" + (long)Model.MinPrice.Value);
+        if (Model.MaxPrice.HasValue)                                        p.Add("maxPrice=" + (long)Model.MaxPrice.Value);
+        foreach (var r in Model.SelectedRams)                               p.Add("ram=" + E(r));
+        foreach (var r in Model.SelectedRoms)                               p.Add("rom=" + E(r));
+        if (Model.Sort != "popular")                                        p.Add("sort=" + Model.Sort);
+        return BuildUrl(p);
+    }
+
+    private string RemoveRamUrl(string ram)
+    {
+        var p = CoreParts();
+        p.RemoveAll(x => x == "ram=" + E(ram));
+        return BuildUrl(p);
+    }
+
+    private string RemoveRomUrl(string rom)
+    {
+        var p = CoreParts();
+        p.RemoveAll(x => x == "rom=" + E(rom));
+        return BuildUrl(p);
+    }
+
+    private string ClearPriceUrl()
+    {
+        var p = new List<string>();
+        if (!string.IsNullOrEmpty(Model.Query))   p.Add("q=" + E(Model.Query));
+        if (Model.CategoryId.HasValue)             p.Add("categoryId=" + Model.CategoryId.Value);
+        foreach (var b in Model.SelectedBrandIds) p.Add("brand=" + b);
+        foreach (var r in Model.SelectedRams)     p.Add("ram=" + E(r));
+        foreach (var r in Model.SelectedRoms)     p.Add("rom=" + E(r));
+        if (Model.Sort != "popular")              p.Add("sort=" + Model.Sort);
+        return BuildUrl(p);
+    }
+
+    private string Fmt(decimal price) => price.ToString("N0") + "₫";
+}
+
+<!-- ===== BREADCRUMB ===== -->
+<div class="mv-breadcrumb-bar">
+    <div class="container-fluid">
+        <nav class="mv-breadcrumb" aria-label="breadcrumb">
+            <a href="/">Trang chủ</a>
+            <i class="fas fa-chevron-right"></i>
+            @if (activeCategory != null)
+            {
+                <a href="/Product">Sản phẩm</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>@activeCategory.CategoryName</span>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <a href="/Product">Sản phẩm</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Kết quả cho "@Model.Query"</span>
+            }
+            else
+            {
+                <span>Tất cả sản phẩm</span>
+            }
+        </nav>
+    </div>
+</div>
+
+<!-- ===== MAIN SHOP LAYOUT ===== -->
+<div class="mv-shop-wrapper">
+    <div class="container-fluid">
+        <div class="mv-shop-layout">
+
+            <!-- ===== FILTER SIDEBAR ===== -->
+            <aside class="mv-filter-sidebar" id="filter-sidebar">
+                <div class="mv-filter-sidebar-inner">
+                    <div class="mv-filter-header">
+                        <span><i class="fas fa-sliders-h"></i> Bộ lọc</span>
+                        @if (Model.HasActiveFilters)
+                        {
+                            <a href="/Product" class="mv-filter-clear-all">Xóa tất cả</a>
+                        }
+                    </div>
+
+                    <form method="get" action="/Product" id="filter-form">
+                        @if (!string.IsNullOrWhiteSpace(Model.Query))
+                        {
+                            <input type="hidden" name="q" value="@Model.Query" />
+                        }
+                        @if (Model.Sort != "popular")
+                        {
+                            <input type="hidden" name="sort" value="@Model.Sort" />
+                        }
+
+                        <!-- DANH MỤC -->
+                        @if (Model.Categories.Count > 0)
+                        {
+                            <div class="mv-filter-section open" id="fs-category">
+                                <button type="button" class="mv-filter-section-header" onclick="toggleSection('fs-category')">
+                                    <span>Danh mục</span>
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                                <div class="mv-filter-section-body">
+                                    <a href="@CatUrl(null)" class="mv-filter-cat-link @(Model.CategoryId == null ? "active" : "")">
+                                        <i class="fas fa-border-all"></i> Tất cả
+                                    </a>
+                                    @foreach (var cat in Model.Categories)
+                                    {
+                                        <a href="@CatUrl(cat.CategoryId)" class="mv-filter-cat-link @(Model.CategoryId == cat.CategoryId ? "active" : "")">
+                                            <i class="fas fa-tag"></i> @cat.CategoryName
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- THƯƠNG HIỆU -->
+                        @if (Model.Brands.Count > 0)
+                        {
+                            <div class="mv-filter-section open" id="fs-brand">
+                                <button type="button" class="mv-filter-section-header" onclick="toggleSection('fs-brand')">
+                                    <span>Thương hiệu</span>
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                                <div class="mv-filter-section-body">
+                                    @foreach (var brand in Model.Brands)
+                                    {
+                                        <label class="mv-filter-checkbox-item">
+                                            <input type="checkbox" name="brand" value="@brand.BrandId"
+                                                   @(Model.SelectedBrandIds.Contains(brand.BrandId) ? "checked" : "")
+                                                   onchange="document.getElementById('filter-form').submit()" />
+                                            <span class="mv-filter-checkbox-label">@brand.BrandName</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- KHOẢNG GIÁ -->
+                        <div class="mv-filter-section open" id="fs-price">
+                            <button type="button" class="mv-filter-section-header" onclick="toggleSection('fs-price')">
+                                <span>Khoảng giá</span>
+                                <i class="fas fa-chevron-up"></i>
+                            </button>
+                            <div class="mv-filter-section-body">
+                                <div class="mv-price-presets">
+                                    <a href="@(BuildUrl(CoreParts(withSort:true).Concat(new[]{"maxPrice=3000000"}).ToList()))"
+                                       class="mv-price-preset @(Model.MaxPrice == 3000000 && !Model.MinPrice.HasValue ? "active" : "")">
+                                        Dưới 3 triệu
+                                    </a>
+                                    <a href="@(BuildUrl(CoreParts(withSort:true).Concat(new[]{"minPrice=3000000","maxPrice=7000000"}).ToList()))"
+                                       class="mv-price-preset @(Model.MinPrice == 3000000 && Model.MaxPrice == 7000000 ? "active" : "")">
+                                        3 – 7 triệu
+                                    </a>
+                                    <a href="@(BuildUrl(CoreParts(withSort:true).Concat(new[]{"minPrice=7000000","maxPrice=15000000"}).ToList()))"
+                                       class="mv-price-preset @(Model.MinPrice == 7000000 && Model.MaxPrice == 15000000 ? "active" : "")">
+                                        7 – 15 triệu
+                                    </a>
+                                    <a href="@(BuildUrl(CoreParts(withSort:true).Concat(new[]{"minPrice=15000000"}).ToList()))"
+                                       class="mv-price-preset @(Model.MinPrice == 15000000 && !Model.MaxPrice.HasValue ? "active" : "")">
+                                        Trên 15 triệu
+                                    </a>
+                                </div>
+                                <div class="mv-price-custom">
+                                    <div class="mv-price-inputs">
+                                        <input type="number" name="minPrice" id="minPriceInput"
+                                               value="@(Model.MinPrice.HasValue ? ((long)Model.MinPrice.Value).ToString() : "")"
+                                               placeholder="Từ" min="0" step="100000" class="mv-price-input" />
+                                        <span class="mv-price-sep">—</span>
+                                        <input type="number" name="maxPrice" id="maxPriceInput"
+                                               value="@(Model.MaxPrice.HasValue ? ((long)Model.MaxPrice.Value).ToString() : "")"
+                                               placeholder="Đến" min="0" step="100000" class="mv-price-input" />
+                                    </div>
+                                    <button type="submit" class="mv-price-apply-btn">
+                                        <i class="fas fa-check"></i> Áp dụng
+                                    </button>
+                                </div>
+                                @if (Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                                {
+                                    <a href="@ClearPriceUrl()" class="mv-price-clear">
+                                        <i class="fas fa-times"></i> Xóa lọc giá
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- RAM -->
+                        @if (Model.AllRams.Count > 0)
+                        {
+                            <div class="mv-filter-section open" id="fs-ram">
+                                <button type="button" class="mv-filter-section-header" onclick="toggleSection('fs-ram')">
+                                    <span>RAM</span>
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                                <div class="mv-filter-section-body">
+                                    @foreach (var ram in Model.AllRams)
+                                    {
+                                        <label class="mv-filter-checkbox-item">
+                                            <input type="checkbox" name="ram" value="@ram"
+                                                   @(Model.SelectedRams.Contains(ram) ? "checked" : "")
+                                                   onchange="document.getElementById('filter-form').submit()" />
+                                            <span class="mv-filter-checkbox-label">@ram</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- BỘ NHỚ ROM -->
+                        @if (Model.AllRoms.Count > 0)
+                        {
+                            <div class="mv-filter-section open" id="fs-rom">
+                                <button type="button" class="mv-filter-section-header" onclick="toggleSection('fs-rom')">
+                                    <span>Bộ nhớ trong</span>
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                                <div class="mv-filter-section-body">
+                                    @foreach (var rom in Model.AllRoms)
+                                    {
+                                        <label class="mv-filter-checkbox-item">
+                                            <input type="checkbox" name="rom" value="@rom"
+                                                   @(Model.SelectedRoms.Contains(rom) ? "checked" : "")
+                                                   onchange="document.getElementById('filter-form').submit()" />
+                                            <span class="mv-filter-checkbox-label">@rom</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </form>
+                </div>
+            </aside>
+
+            <!-- ===== PRODUCT RESULTS ===== -->
+            <div class="mv-product-results">
+
+                <!-- Active filter chips -->
+                @if (Model.HasActiveFilters)
+                {
+                    <div class="mv-active-filters" id="active-filters">
+                        @if (!string.IsNullOrWhiteSpace(Model.Query))
+                        {
+                            <span class="mv-filter-chip">
+                                <i class="fas fa-search"></i> @Model.Query
+                                <a href="@BuildUrl(CoreParts().Where(p => !p.StartsWith("q=")).ToList())" class="mv-chip-remove">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </span>
+                        }
+                        @if (activeCategory != null)
+                        {
+                            <span class="mv-filter-chip">
+                                <i class="fas fa-tag"></i> @activeCategory.CategoryName
+                                <a href="@CatUrl(null)" class="mv-chip-remove"><i class="fas fa-times"></i></a>
+                            </span>
+                        }
+                        @foreach (var bid in Model.SelectedBrandIds)
+                        {
+                            var bname = Model.Brands.FirstOrDefault(b => b.BrandId == bid)?.BrandName ?? bid.ToString();
+                            <span class="mv-filter-chip">
+                                <i class="fas fa-certificate"></i> @bname
+                                <a href="@RemoveBrandUrl(bid)" class="mv-chip-remove"><i class="fas fa-times"></i></a>
+                            </span>
+                        }
+                        @if (Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                        {
+                            var priceLabel = (Model.MinPrice.HasValue, Model.MaxPrice.HasValue) switch
+                            {
+                                (true, true)   => $"{Fmt(Model.MinPrice!.Value)} – {Fmt(Model.MaxPrice!.Value)}",
+                                (true, false)  => $"Từ {Fmt(Model.MinPrice!.Value)}",
+                                (false, true)  => $"Đến {Fmt(Model.MaxPrice!.Value)}",
+                                _ => ""
+                            };
+                            <span class="mv-filter-chip">
+                                <i class="fas fa-tag"></i> @priceLabel
+                                <a href="@ClearPriceUrl()" class="mv-chip-remove"><i class="fas fa-times"></i></a>
+                            </span>
+                        }
+                        @foreach (var ram in Model.SelectedRams)
+                        {
+                            <span class="mv-filter-chip">RAM @ram
+                                <a href="@RemoveRamUrl(ram)" class="mv-chip-remove"><i class="fas fa-times"></i></a>
+                            </span>
+                        }
+                        @foreach (var rom in Model.SelectedRoms)
+                        {
+                            <span class="mv-filter-chip">ROM @rom
+                                <a href="@RemoveRomUrl(rom)" class="mv-chip-remove"><i class="fas fa-times"></i></a>
+                            </span>
+                        }
+                        <a href="/Product" class="mv-filter-chip mv-chip-clearall">
+                            <i class="fas fa-times-circle"></i> Xóa tất cả
+                        </a>
+                    </div>
+                }
+
+                <!-- Result bar: count + sort -->
+                <div class="mv-result-bar">
+                    <div class="mv-result-count">
+                        @if (Model.TotalCount > 0)
+                        {
+                            <span>Tìm thấy <strong>@Model.TotalCount</strong> sản phẩm</span>
+                        }
+                        else
+                        {
+                            <span>Không tìm thấy sản phẩm nào</span>
+                        }
+                    </div>
+                    <div class="mv-sort-wrap">
+                        <span class="mv-sort-label"><i class="fas fa-sort-amount-down"></i> Sắp xếp:</span>
+                        <div class="mv-sort-options">
+                            <a href="@SortUrl("popular")"  class="mv-sort-btn @(Model.Sort == "popular" ? "active" : "")">Phổ biến</a>
+                            <a href="@SortUrl("newest")"   class="mv-sort-btn @(Model.Sort == "newest" ? "active" : "")">Mới nhất</a>
+                            <a href="@SortUrl("price_asc")"  class="mv-sort-btn @(Model.Sort == "price_asc" ? "active" : "")">Giá tăng dần</a>
+                            <a href="@SortUrl("price_desc")" class="mv-sort-btn @(Model.Sort == "price_desc" ? "active" : "")">Giá giảm dần</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile filter toggle -->
+                <button class="mv-mobile-filter-btn" id="mobile-filter-btn" onclick="toggleMobileFilter()">
+                    <i class="fas fa-sliders-h"></i> Bộ lọc
+                    @if (Model.HasActiveFilters)
+                    {
+                        <span class="mv-mobile-filter-badge">
+                            @(Model.SelectedBrandIds.Count + Model.SelectedRams.Count + Model.SelectedRoms.Count +
+                              (Model.CategoryId.HasValue ? 1 : 0) + (Model.MinPrice.HasValue || Model.MaxPrice.HasValue ? 1 : 0))
+                        </span>
+                    }
+                </button>
+
+                <!-- Product grid -->
+                @if (Model.Products.Count > 0)
+                {
+                    <div class="mv-products-grid" id="products-grid">
+                        @foreach (var product in Model.Products)
+                        {
+                            <a href="/Product/Detail/@product.ProductId" class="mv-product-card" id="pc-@product.ProductId">
+                                <div class="mv-product-img-wrap">
+                                    @if (!string.IsNullOrWhiteSpace(product.Thumbnail))
+                                    {
+                                        <img src="@product.Thumbnail" alt="@product.ProductName" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="mv-product-img-placeholder">
+                                            <i class="fas fa-mobile-screen-button"></i>
+                                        </div>
+                                    }
+                                    @if (product.IsNew)
+                                    {
+                                        <span class="mv-product-badge mv-badge-new">Mới</span>
+                                    }
+                                    @if (product.TotalStock == 0)
+                                    {
+                                        <div class="mv-product-soldout-overlay">
+                                            <span>Hết hàng</span>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="mv-product-info">
+                                    <div class="mv-product-brand-tag">@product.BrandName</div>
+                                    <h3 class="mv-product-name">@product.ProductName</h3>
+                                    <div class="mv-product-price-wrap">
+                                        @if (product.MinPrice > 0)
+                                        {
+                                            <span class="mv-product-price-from">Từ</span>
+                                            <span class="mv-product-price">@Fmt(product.MinPrice)</span>
+                                            @if (product.MaxPrice > product.MinPrice)
+                                            {
+                                                <span class="mv-product-price-to"> – @Fmt(product.MaxPrice)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="mv-product-price-contact">Liên hệ</span>
+                                        }
+                                    </div>
+                                    <div class="mv-product-meta">
+                                        @if (product.VariantCount > 1)
+                                        {
+                                            <span class="mv-product-variants"><i class="fas fa-palette"></i> @product.VariantCount phiên bản</span>
+                                        }
+                                        @if (product.TotalStock > 0)
+                                        {
+                                            <span class="mv-product-stock in-stock"><i class="fas fa-circle"></i> Còn hàng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mv-product-stock out-stock"><i class="fas fa-circle"></i> Hết hàng</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="mv-product-hover-action">
+                                    <span><i class="fas fa-eye"></i> Xem chi tiết</span>
+                                </div>
+                            </a>
+                        }
+                    </div>
+
+                    <!-- Pagination -->
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="mv-pagination" id="pagination">
+                            @if (Model.Page > 1)
+                            {
+                                <a href="@PageUrl(Model.Page - 1)" class="mv-page-btn mv-page-prev" aria-label="Trang trước">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            }
+
+                            @{
+                                int startPage = Math.Max(1, Model.Page - 2);
+                                int endPage = Math.Min(Model.TotalPages, startPage + 4);
+                                startPage = Math.Max(1, endPage - 4);
+                            }
+
+                            @if (startPage > 1)
+                            {
+                                <a href="@PageUrl(1)" class="mv-page-btn">1</a>
+                                @if (startPage > 2) { <span class="mv-page-ellipsis">…</span> }
+                            }
+
+                            @for (int pg = startPage; pg <= endPage; pg++)
+                            {
+                                <a href="@PageUrl(pg)" class="mv-page-btn @(pg == Model.Page ? "active" : "")">@pg</a>
+                            }
+
+                            @if (endPage < Model.TotalPages)
+                            {
+                                @if (endPage < Model.TotalPages - 1) { <span class="mv-page-ellipsis">…</span> }
+                                <a href="@PageUrl(Model.TotalPages)" class="mv-page-btn">@Model.TotalPages</a>
+                            }
+
+                            @if (Model.Page < Model.TotalPages)
+                            {
+                                <a href="@PageUrl(Model.Page + 1)" class="mv-page-btn mv-page-next" aria-label="Trang tiếp">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <!-- Empty state -->
+                    <div class="mv-empty-state" id="empty-state">
+                        <div class="mv-empty-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3 class="mv-empty-title">Không tìm thấy sản phẩm</h3>
+                        <p class="mv-empty-desc">
+                            @if (!string.IsNullOrWhiteSpace(Model.Query))
+                            {
+                                <span>Không có sản phẩm nào phù hợp với từ khoá "<strong>@Model.Query</strong>".</span>
+                            }
+                            else
+                            {
+                                <span>Không có sản phẩm nào phù hợp với bộ lọc đã chọn.</span>
+                            }
+                        </p>
+                        <div class="mv-empty-actions">
+                            @if (Model.HasActiveFilters)
+                            {
+                                <a href="/Product" class="mv-btn-primary">
+                                    <i class="fas fa-times-circle"></i> Xóa bộ lọc
+                                </a>
+                            }
+                            <a href="/" class="mv-btn-secondary">
+                                <i class="fas fa-home"></i> Về trang chủ
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile filter overlay backdrop -->
+<div class="mv-filter-overlay" id="filter-overlay" onclick="toggleMobileFilter()"></div>
+
+@section Scripts {
+<script>
+function toggleSection(id) {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    sec.classList.toggle('open');
+    const icon = sec.querySelector('.mv-filter-section-header i');
+    if (icon) icon.className = sec.classList.contains('open') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+}
+
+function toggleMobileFilter() {
+    const sidebar = document.getElementById('filter-sidebar');
+    const overlay = document.getElementById('filter-overlay');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('visible');
+    document.body.classList.toggle('no-scroll');
+}
+</script>
+}

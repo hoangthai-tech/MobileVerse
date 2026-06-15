@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<!-- ===== BANNER SLIDER ===== -->
+<section class="mv-banner-section" id="banner-section">
+    <div class="mv-banner-slider" id="banner-slider">
+        <div class="mv-banner-track" id="banner-track">
+            <div class="mv-banner-slide active" data-index="0">
+                <img src="~/images/banner_1.png" alt="Khám phá công nghệ mới nhất" loading="eager" />
+            </div>
+            <div class="mv-banner-slide" data-index="1">
+                <img src="~/images/banner_2.png" alt="Phụ kiện cao cấp giảm giá 50%" loading="lazy" />
+            </div>
+            <div class="mv-banner-slide" data-index="2">
+                <img src="~/images/banner_3.png" alt="Máy tính bảng và Laptop" loading="lazy" />
+            </div>
+        </div>
+
+        <!-- Navigation arrows -->
+        <button class="mv-banner-arrow mv-banner-prev" id="banner-prev" type="button" aria-label="Banner trước">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="mv-banner-arrow mv-banner-next" id="banner-next" type="button" aria-label="Banner tiếp">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <!-- Dots indicator -->
+        <div class="mv-banner-dots" id="banner-dots">
+            <button class="mv-dot active" data-index="0" type="button" aria-label="Banner 1"></button>
+            <button class="mv-dot" data-index="1" type="button" aria-label="Banner 2"></button>
+            <button class="mv-dot" data-index="2" type="button" aria-label="Banner 3"></button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CATEGORY NAVIGATION ===== -->
+<section class="mv-categories-section" id="categories-section">
+    <div class="container-fluid">
+        <h2 class="mv-section-title" id="categories-title">
+            <span class="mv-section-title-icon"><i class="fas fa-th-large"></i></span>
+            Danh mục sản phẩm
+        </h2>
+        <div class="mv-categories-grid" id="categories-grid">
+            <!-- Smartphone -->
+            <a href="/Product?q=Điện+thoại" class="mv-category-card" id="cat-smartphone">
+                <div class="mv-category-img-wrap">
+                    <img src="~/images/cat_smartphone.png" alt="Điện thoại" />
+                </div>
+                <span class="mv-category-name">Điện thoại</span>
+            </a>
+
+            <!-- Tablet -->
+            <a href="/Product?q=Máy+tính+bảng" class="mv-category-card" id="cat-tablet">
+                <div class="mv-category-img-wrap">
+                    <img src="~/images/cat_tablet.png" alt="Máy tính bảng" />
+                </div>
+                <span class="mv-category-name">Máy tính bảng</span>
+            </a>
+
+            <!-- Laptop -->
+            <a href="/Product?q=Laptop" class="mv-category-card" id="cat-laptop">
+                <div class="mv-category-img-wrap">
+                    <img src="~/images/cat_laptop.png" alt="Laptop" />
+                </div>
+                <span class="mv-category-name">Laptop</span>
+            </a>
+
+            <!-- Accessories -->
+            <a href="/Product?q=Phụ+kiện" class="mv-category-card" id="cat-accessory">
+                <div class="mv-category-img-wrap mv-category-icon-wrap">
+                    <div class="mv-category-svg-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="acc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#F7931E;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="10" y="20" width="35" height="60" rx="5" fill="url(#acc-grad)" opacity="0.8"/>
+                            <circle cx="27.5" cy="72" r="4" fill="white" opacity="0.9"/>
+                            <rect x="55" y="30" width="35" height="25" rx="3" fill="url(#acc-grad)" opacity="0.7"/>
+                            <circle cx="72.5" cy="42.5" r="6" fill="white" opacity="0.6"/>
+                            <rect x="60" y="65" width="25" height="8" rx="4" fill="url(#acc-grad)" opacity="0.6"/>
+                            <rect x="55" y="65" width="8" height="8" rx="4" fill="url(#acc-grad)" opacity="0.9"/>
+                        </svg>
+                    </div>
+                </div>
+                <span class="mv-category-name">Phụ kiện</span>
+            </a>
+
+            <!-- Smartwatch -->
+            <a href="/Product?q=Đồng+hồ" class="mv-category-card" id="cat-smartwatch">
+                <div class="mv-category-img-wrap mv-category-icon-wrap">
+                    <div class="mv-category-svg-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="watch-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#F7931E;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="35" y="5" width="30" height="15" rx="5" fill="url(#watch-grad)" opacity="0.5"/>
+                            <rect x="35" y="80" width="30" height="15" rx="5" fill="url(#watch-grad)" opacity="0.5"/>
+                            <rect x="25" y="18" width="50" height="64" rx="14" fill="url(#watch-grad)" opacity="0.85"/>
+                            <rect x="30" y="24" width="40" height="52" rx="10" fill="white" opacity="0.95"/>
+                            <text x="50" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#FF6B35">12:00</text>
+                            <circle cx="50" cy="58" r="3" fill="#F7931E" opacity="0.7"/>
+                        </svg>
+                    </div>
+                </div>
+                <span class="mv-category-name">Đồng hồ thông minh</span>
+            </a>
+
+            <!-- Audio -->
+            <a href="/Product?q=Âm+thanh" class="mv-category-card" id="cat-audio">
+                <div class="mv-category-img-wrap mv-category-icon-wrap">
+                    <div class="mv-category-svg-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="audio-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#F7931E;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 20 40 Q 20 20, 50 20 Q 80 20, 80 40" stroke="url(#audio-grad)" stroke-width="6" fill="none" opacity="0.8"/>
+                            <rect x="14" y="38" width="16" height="25" rx="8" fill="url(#audio-grad)" opacity="0.85"/>
+                            <rect x="70" y="38" width="16" height="25" rx="8" fill="url(#audio-grad)" opacity="0.85"/>
+                            <ellipse cx="22" cy="72" rx="8" ry="5" fill="url(#audio-grad)" opacity="0.5"/>
+                            <ellipse cx="78" cy="72" rx="8" ry="5" fill="url(#audio-grad)" opacity="0.5"/>
+                            <rect x="18" y="58" width="8" height="14" fill="url(#audio-grad)" opacity="0.6"/>
+                            <rect x="74" y="58" width="8" height="14" fill="url(#audio-grad)" opacity="0.6"/>
+                        </svg>
+                    </div>
+                </div>
+                <span class="mv-category-name">Âm thanh</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES STRIP ===== -->
+<section class="mv-features-section" id="features-section">
+    <div class="container-fluid">
+        <div class="mv-features-grid">
+            <div class="mv-feature-item" id="feature-shipping">
+                <div class="mv-feature-icon"><i class="fas fa-truck-fast"></i></div>
+                <div class="mv-feature-text">
+                    <strong>Giao hàng miễn phí</strong>
+                    <span>Cho đơn hàng từ 500K</span>
+                </div>
+            </div>
+            <div class="mv-feature-item" id="feature-warranty">
+                <div class="mv-feature-icon"><i class="fas fa-shield-halved"></i></div>
+                <div class="mv-feature-text">
+                    <strong>Bảo hành chính hãng</strong>
+                    <span>12 - 24 tháng</span>
+                </div>
+            </div>
+            <div class="mv-feature-item" id="feature-return">
+                <div class="mv-feature-icon"><i class="fas fa-rotate-left"></i></div>
+                <div class="mv-feature-text">
+                    <strong>Đổi trả dễ dàng</strong>
+                    <span>Trong vòng 30 ngày</span>
+                </div>
+            </div>
+            <div class="mv-feature-item" id="feature-support">
+                <div class="mv-feature-icon"><i class="fas fa-headset"></i></div>
+                <div class="mv-feature-text">
+                    <strong>Hỗ trợ 24/7</strong>
+                    <span>Tư vấn tận tâm</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

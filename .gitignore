@@ -1,0 +1,26 @@
+## ASP.NET Core / .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Logs
+*.log
+
+## appsettings with secrets (keep Development only)
+appsettings.Production.json
+
+## OS
+.DS_Store
+Thumbs.db
+
+## NuGet
+*.nupkg
+.nuget/
+
+## Rider / JetBrains
+.idea/
+
+## Published output
+publish/

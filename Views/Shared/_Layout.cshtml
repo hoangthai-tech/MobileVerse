@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MobileVerse - Khám phá thế giới công nghệ di động với hàng ngàn sản phẩm chính hãng." />
+    <title>@ViewData["Title"] - MobileVerse</title>
+    <script type="importmap"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MobileVerse.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- ===== TOP BAR ===== -->
+    <header class="mv-header" id="main-header">
+        <!-- Top utility bar -->
+        <div class="mv-top-strip">
+            <div class="container-fluid mv-top-strip-inner">
+                <span><i class="fas fa-phone-alt"></i> Hotline: 1800 1234</span>
+                <span><i class="fas fa-truck-fast"></i> Miễn phí giao hàng cho đơn từ 500K</span>
+                <span><i class="fas fa-shield-halved"></i> Bảo hành chính hãng</span>
+            </div>
+        </div>
+
+        <!-- Main header -->
+        <nav class="mv-navbar" id="main-navbar">
+            <div class="container-fluid mv-navbar-inner">
+                <!-- Logo -->
+                <a class="mv-logo" asp-area="" asp-controller="Home" asp-action="Index" id="logo-link">
+                    <i class="fas fa-mobile-screen-button mv-logo-icon"></i>
+                    <span class="mv-logo-text">Mobile<span class="mv-logo-accent">Verse</span></span>
+                </a>
+
+                <!-- Search Bar -->
+                <div class="mv-search" id="search-bar">
+                    <input type="text" class="mv-search-input" id="search-input"
+                           placeholder="Tìm kiếm điện thoại, máy tính bảng, phụ kiện..."
+                           autocomplete="off" spellcheck="false" />
+                    <button class="mv-search-btn" id="search-btn" type="button" aria-label="Tìm kiếm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div class="mv-search-dropdown" id="search-dropdown"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mv-actions">
+                    <!-- Cart -->
+                    <a class="mv-action-item" href="#" id="cart-btn" title="Giỏ hàng">
+                        <div class="mv-action-icon-wrap">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="mv-cart-badge" id="cart-badge">0</span>
+                        </div>
+                        <span class="mv-action-label">Giỏ hàng</span>
+                    </a>
+
+                    <!-- Account -->
+                    <a class="mv-action-item" href="#" id="account-btn" title="Tài khoản">
+                        <div class="mv-action-icon-wrap">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <span class="mv-action-label">Tài khoản</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main role="main" id="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="mv-footer" id="main-footer">
+        <div class="mv-footer-top">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mv-footer-brand">
+                            <i class="fas fa-mobile-screen-button"></i>
+                            <span>Mobile<span class="mv-logo-accent">Verse</span></span>
+                        </div>
+                        <p class="mv-footer-desc">Hệ thống bán lẻ điện thoại, máy tính bảng và phụ kiện công nghệ hàng đầu Việt Nam.</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h6 class="mv-footer-heading">Về chúng tôi</h6>
+                        <ul class="mv-footer-links">
+                            <li><a href="#">Giới thiệu</a></li>
+                            <li><a href="#">Tuyển dụng</a></li>
+                            <li><a href="#">Liên hệ</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="mv-footer-heading">Chính sách</h6>
+                        <ul class="mv-footer-links">
+                            <li><a href="#">Chính sách bảo hành</a></li>
+                            <li><a href="#">Chính sách đổi trả</a></li>
+                            <li><a href="#">Chính sách vận chuyển</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="mv-footer-heading">Kết nối với chúng tôi</h6>
+                        <div class="mv-footer-socials">
+                            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                            <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mv-footer-bottom">
+            <div class="container-fluid">
+                &copy; 2026 MobileVerse. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
